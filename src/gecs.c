@@ -1342,6 +1342,66 @@ bool GECS_SaveSnapshotInDisk(const GECSSnapshot* snapshot, const char* filePath)
 		return false;
 	}
 
+	bool result = GECS_SaveSnapshotInDiskAlt(snapshot, file);
+
+	fclose(file);
+
+	return result;
+}
+
+GECSSnapshot GECS_MakeSnapshotFromDisk(const char* filePath) {
+	GECS_EXPECT(_initialized);
+
+	if (!filePath || strlen(filePath) == 0) {
+		printf("GECS_MakeSnapshotFromDisk ERROR: filePath is not valid.\n");
+		return (GECSSnapshot){0};
+	}
+
+	FILE* file = fopen(filePath, "rb");
+	if (!file) {
+		printf("GECS_MakeSnapshotFromDisk ERROR: could not open file at path %s.\n", filePath);
+		return (GECSSnapshot){0};
+	}
+
+	GECSSnapshot snapshot = GECS_MakeSnapshotFromDiskAlt(file);
+
+	fclose(file);
+
+	return snapshot;
+}
+
+bool GECS_MakeAndSaveSnapshotInDisk(const char* filePath) {
+	GECS_EXPECT(_initialized);
+
+	if (!filePath || strlen(filePath) == 0) {
+		printf("GECS_MakeAndSaveSnapshotInDisk ERROR: filePath is not valid.\n");
+		return false;
+	}
+
+	FILE* file = fopen(filePath, "wb");
+	if (!file) {
+		printf("GECS_MakeAndSaveSnapshotInDisk ERROR: could not open file at path %s.\n", filePath);
+		return false;
+	}
+
+	bool result = GECS_MakeAndSaveSnapshotInDiskAlt(file);
+
+	fclose(file);
+
+	return result;
+}
+
+bool GECS_SaveSnapshotInDiskAlt(const GECSSnapshot* snapshot, FILE* filePtr)
+{
+	GECS_EXPECT(_initialized);
+
+	if (!GECS_IsSnapshotValid(snapshot)) {
+		printf("GECS_SaveSnapshotInDisk ERROR: snapshot is not valid.\n");
+		return false;
+	}
+
+	FILE* file = filePtr;
+
 	/*
 	 * Formatted like this:
 	 */
@@ -1381,26 +1441,13 @@ bool GECS_SaveSnapshotInDisk(const GECSSnapshot* snapshot, const char* filePath)
 		SparseSetSerialize(setToSerialize, file);
 	}
 
-	fclose(file);
-
 	return true;
 }
 
-GECSSnapshot GECS_MakeSnapshotFromDisk(const char* filePath) {
-	GECS_EXPECT(_initialized);
-
+GECSSnapshot GECS_MakeSnapshotFromDiskAlt(FILE* filePtr)
+{
 	GECSSnapshot snapshotToMake = {0};
-
-	if (!filePath || strlen(filePath) == 0) {
-		printf("GECS_MakeSnapshotFromDisk ERROR: filePath is not valid.\n");
-		return snapshotToMake;
-	}
-
-	FILE* file = fopen(filePath, "rb");
-	if (!file) {
-		printf("GECS_MakeSnapshotFromDisk ERROR: could not open file at path %s.\n", filePath);
-		return snapshotToMake;
-	}
+	FILE* file = filePtr;
 
 	//Deserialize file and put inside snapshot.
 	//A snapshot file is formatted like this:
@@ -1443,24 +1490,12 @@ GECSSnapshot GECS_MakeSnapshotFromDisk(const char* filePath) {
 		SparseSetDeserialize(file, setToDeserialize);
 	}
 
-	fclose(file);
-
 	return snapshotToMake;
 }
 
-bool GECS_MakeAndSaveSnapshotInDisk(const char* filePath) {
-	GECS_EXPECT(_initialized);
-
-	if (!filePath || strlen(filePath) == 0) {
-		printf("GECS_MakeAndSaveSnapshotInDisk ERROR: filePath is not valid.\n");
-		return false;
-	}
-
-	FILE* file = fopen(filePath, "wb");
-	if (!file) {
-		printf("GECS_MakeAndSaveSnapshotInDisk ERROR: could not open file at path %s.\n", filePath);
-		return false;
-	}
+bool GECS_MakeAndSaveSnapshotInDiskAlt(FILE* filePtr)
+{
+	FILE* file = filePtr;
 
 	DyArraySerialize((void*)&_currentIDsGeneration, file);
 	DyArraySerialize((void*)&_currentIDsFreeList, file);
@@ -1487,23 +1522,12 @@ bool GECS_MakeAndSaveSnapshotInDisk(const char* filePath) {
 		SparseSetSerialize(setToSerialize, file);
 	}
 
-	fclose(file);
 	return true;
 }
 
-bool _GECS_MakeAndLoadSnapshotFromDisk_Instant(const char* filePath) {
-	GECS_EXPECT(_initialized);
-
-	if (!filePath || strlen(filePath) == 0) {
-		printf("GECS_MakeAndLoadSnapshotFromDisk ERROR: filePath is not valid.\n");
-		return false;
-	}
-
-	FILE* file = fopen(filePath, "rb");
-	if (!file) {
-		printf("GECS_MakeAndLoadSnapshotFromDisk ERROR: could not open file at path %s.\n", filePath);
-		return false;
-	}
+bool _GECS_MakeAndLoadSnapshotFromDiskAlt_Instant(FILE* filePtr)
+{
+	FILE* file = filePtr;
 
 	DyArrayFree(&_currentIDsGeneration);
 	DyArrayFree(&_currentIDsFreeList);
@@ -1539,9 +1563,28 @@ bool _GECS_MakeAndLoadSnapshotFromDisk_Instant(const char* filePath) {
 		SparseSetDeserialize(file, setToDeserialize);
 	}
 
+	return true;
+}
+
+bool _GECS_MakeAndLoadSnapshotFromDisk_Instant(const char* filePath) {
+	GECS_EXPECT(_initialized);
+
+	if (!filePath || strlen(filePath) == 0) {
+		printf("GECS_MakeAndLoadSnapshotFromDisk ERROR: filePath is not valid.\n");
+		return false;
+	}
+
+	FILE* file = fopen(filePath, "rb");
+	if (!file) {
+		printf("GECS_MakeAndLoadSnapshotFromDisk ERROR: could not open file at path %s.\n", filePath);
+		return false;
+	}
+
+	bool result = _GECS_MakeAndLoadSnapshotFromDiskAlt_Instant(file);
+
 	fclose(file);
 
-	return true;
+	return result;
 }
 
 void GECS_FreeSnapshot(GECSSnapshot* snapshot) {

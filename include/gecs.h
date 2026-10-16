@@ -139,10 +139,20 @@ void GECS_ProcessFrameEnd();
 /*
  * @brief Saves the current Entity-Component instance's state into a file.
  * @param snapshot The loaded snapshot to save.
- * @param filePath a file path to the desired file destination.
+ * @param filePath A file path to the desired file destination.
  * @return True on success, False on failure.
  */
 bool GECS_SaveSnapshotInDisk(const GECSSnapshot* snapshot, const char* filePath);
+
+/*
+ * @brief Similar to GECS_SaveSnapshotInDisk, but alternative.
+ * @param snapshot The loaded snapshot to save.
+ * @param filePtr An already opened file pointer.
+ * This function is useful to append Snapshot data in a file,
+ * instead of overwriting it.
+ * @return True on success, False on failure.
+ */
+bool GECS_SaveSnapshotInDiskAlt(const GECSSnapshot* snapshot, FILE* filePtr);
 
 /*
  * @brief Loads the snapshot file into a GECSSnapshot struct.
@@ -153,6 +163,17 @@ bool GECS_SaveSnapshotInDisk(const GECSSnapshot* snapshot, const char* filePath)
  * @return The loaded snapshot.
  */
 GECSSnapshot GECS_MakeSnapshotFromDisk(const char* filePath);
+
+
+/*
+ * @brief Similar to GECS_MakeSnapshotFromDisk, but alternative.
+ * @param filePtr The snapshot's already opened file pointer.
+ * If the function fails to load the snapshot correctly, it will
+ * return an invalid snapshot. Check with GECS_IsSnaphotValid.
+ * A valid snapshot must be freed after use with GECS_FreeSnapshot.
+ * @return The loaded snapshot.
+ */
+GECSSnapshot GECS_MakeSnapshotFromDiskAlt(FILE* filePtr);
 
 /*
  * @brief Directly saves the current state of the ECS in a file.
@@ -165,6 +186,16 @@ GECSSnapshot GECS_MakeSnapshotFromDisk(const char* filePath);
 bool GECS_MakeAndSaveSnapshotInDisk(const char* filePath);
 
 /*
+ * @brief Similar to GECS_MakeAndSaveSnapshotInDisk, but alternative.
+ * @param filePtr The already opened destination file pointer.
+ * This function is faster than calling MakeSnapshot and SaveSnapshotInDisk
+ * since it does not do an intermediate buffer allocation nor copy.
+ * Altho if you needed the buffer for later use, you can still call MakeSnapshot manually.
+ * @return True on success, False on failure.
+ */
+bool GECS_MakeAndSaveSnapshotInDiskAlt(FILE* filePtr);
+
+/*
  * @brief Directly creates and loads a snapshot into the ECS from a file.
  * @param filePath The source file path.
  * This function is faster than calling MakeSnapshot and LoadSnapshotFromDisk
@@ -173,6 +204,16 @@ bool GECS_MakeAndSaveSnapshotInDisk(const char* filePath);
  * @return True on success, False on failure.
  */
 bool GECS_MakeAndLoadSnapshotFromDisk(const char* filePath);
+
+/*
+ * @brief Similar to GECS_MakeAndLoadSnapshotFromDisk, but alternative.
+ * @param filePtr The already opened source file pointer.
+ * This function is faster than calling MakeSnapshot and LoadSnapshotFromDisk
+ * since it does not do an intermediate buffer allocation nor copy.
+ * Altho if you needed the buffer for later use, you can still call MakeSnapshot manually.
+ * @return True on success, False on failure.
+ */
+//bool GECS_MakeAndLoadSnapshotFromDiskAlt(FILE* filePtr); NOT IMPLEMENTABLE.
 
 /*
  * @brief Makes a snapshot of the current state of GECS.
