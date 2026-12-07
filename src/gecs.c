@@ -925,26 +925,28 @@ void _GECS_ClearECS_Instant()
 {
 	GECS_EXPECT(_initialized);
 
-	/*
-	 * Clear everything but not freeing the allocations, i'd have to re-create everything, for now i'll leave it like this
-     * i'll fix it in the future.
-	 */
-
 	DyArrayClear(&_currentIDsGeneration);
+	DyArrayShrinkToFit(&_currentIDsGeneration);
+
 	DyArrayClear(&_currentIDsFreeList);
+	DyArrayShrinkToFit(&_currentIDsFreeList);
 
 	SparseSetClear(&_entities);
+	SparseSetShrinkToFit(&_entities);
 
 	for (size_t i = 0; i < _registeredComponents.elementCount; i++) {
 		_RegisteredComponent* registeredComponent = DyArrayGetElement(&_registeredComponents, i);
 		SparseSetClear(&registeredComponent->set);
+		SparseSetShrinkToFit(&registeredComponent->set);
 	}
 
 	DyArrayClear(&_entityActivationState);
+	DyArrayShrinkToFit(&_entityActivationState);
 
 	for (size_t i = 0; i < _entityComponentsActivationState.elementCount; i++) {
 		struct SparseSet* set = DyArrayGetElement(&_entityComponentsActivationState, i);
 		SparseSetClear(set);
+		SparseSetShrinkToFit(set);
 	}
 }
 
