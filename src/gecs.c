@@ -1321,7 +1321,7 @@ void _GECS_LoadSnapshot_Instant(const GECSSnapshot* snapshot) {
 	/* ========== */
 
 	/* ===== snapshot -> _entityComponentsActivationState ===== */
-	DyArrayCreate(&_entityComponentsActivationState, sizeof(dyarray), 10);
+	DyArrayCreate(&_entityComponentsActivationState, sizeof(struct SparseSet), 10);
 	for (size_t i = 0; i < snapshot->entityComponentsActivationState.elementCount; i++) {
 		struct SparseSet* originalSet = DyArrayGetElement((void*)&snapshot->entityComponentsActivationState, i);
 		struct SparseSet newSet = {0};
