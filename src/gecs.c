@@ -363,6 +363,13 @@ void GECS_DeactivateEntity(EntityID entity)
 	*activationState = false;
 }
 
+bool GECS_IsExecutingSystem()
+{
+	GECS_EXPECT(_initialized);
+
+	return _isExecutingSystemCallback;
+}
+
 void GECS_ActivateEntity(EntityID entity)
 {
 	GECS_EXPECT(_initialized);

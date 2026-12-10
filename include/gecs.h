@@ -356,6 +356,11 @@ void GECS_ClearECS();
 const EntityInfo* GECS_GetEntityInfo(EntityID entity);
 
 /*
+ * @brief Is the ECS currently executing a system's routine?
+ */
+bool GECS_IsExecutingSystem();
+
+/*
  * @brief Cleans up GECS, do it as soon as you're done with the library.
  */
 void GECS_CleanUp();
